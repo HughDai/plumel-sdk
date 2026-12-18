@@ -1,0 +1,83 @@
+{
+  "name": "plumel",
+  "version": "0.1.0",
+  "description": "Zero-framework pen-tablet handwriting & calligraphy canvas SDK with natural pressure, vector outlines, compact .fdraw codec, lossless SVG export, and stroke replay.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Hugh Dai",
+  "homepage": "https://plumel.hughdai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HughDai/plumel-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/HughDai/plumel-sdk/issues"
+  },
+  "keywords": [
+    "handwriting",
+    "calligraphy",
+    "pen-tablet",
+    "wacom",
+    "canvas",
+    "pressure",
+    "drawing",
+    "signature",
+    "svg",
+    "replay"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./player": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js"
+    },
+    "./codec": {
+      "types": "./dist/codec.d.ts",
+      "import": "./dist/codec.js"
+    },
+    "./svg": {
+      "types": "./dist/svg.d.ts",
+      "import": "./dist/svg.js"
+    },
+    "./engine": {
+      "types": "./dist/engine.d.ts",
+      "import": "./dist/engine.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "mp4-muxer": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "mp4-muxer": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "mp4-muxer": "^5.2.2",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

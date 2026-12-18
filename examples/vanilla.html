@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plumel SDK — Vanilla Example</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #002217; font-family: system-ui, sans-serif; }
+      #stage { position: fixed; inset: 0; }
+      .bar {
+        position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+        display: flex; gap: 8px; padding: 8px 12px; border-radius: 10px;
+        background: #1d1e21; border: 1px solid #2e3036; z-index: 10;
+      }
+      button {
+        padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer;
+        background: #2b2d34; color: #f2f0ea; font-size: 13px;
+      }
+      button:hover { background: #3b3e47; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div class="bar">
+      <button id="btn-flex">Flex Nib</button>
+      <button id="btn-ball">Ballpoint</button>
+      <button id="btn-undo">Undo</button>
+      <button id="btn-clear">Clear</button>
+      <button id="btn-svg">Export SVG</button>
+    </div>
+    <script type="module">
+      import { createBoard, BRUSH_MODE } from '../dist/index.js'
+
+      const board = createBoard(document.getElementById('stage'), {
+        brush: BRUSH_MODE.FlexNib,
+        color: '#ffffff',
+        backgroundColor: '#002217',
+        size: 6,
+        stabilizer: 25
+      })
+
+      document.getElementById('btn-flex').onclick = () => board.setBrush(BRUSH_MODE.FlexNib)
+      document.getElementById('btn-ball').onclick = () => board.setBrush(BRUSH_MODE.Circle)
+      document.getElementById('btn-undo').onclick = () => board.undo()
+      document.getElementById('btn-clear').onclick = () => board.clear()
+      document.getElementById('btn-svg').onclick = () => {
+        const blob = new Blob([board.exportSVG()], { type: 'image/svg+xml' })
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = 'plumel.svg'
+        a.click()
+      }
+    </script>
+  </body>
+</html>
