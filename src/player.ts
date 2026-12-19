@@ -2,10 +2,16 @@ import { BRUSH_MODE, EXPORT_ASPECT, PAPER_TEXTURE, PEN_MODE, PRESSURE_CURVE } fr
 import type { DrawingDocument } from './shared/types'
 import { CanvasEngine } from './core/canvas-engine'
 import { decodeFdraw, deserializeDocumentFromJSON } from './core/codec'
-import { StrokeReplayController, type ReplayListener, type ReplayState } from './core/replay-engine'
+import {
+  StrokeReplayController,
+  type ReplayListener,
+  type ReplayState,
+  type VideoMuxerAdapter,
+  type VideoMuxerFactory
+} from './core/replay-engine'
 import type { WatermarkOptions } from './core/watermark'
 
-export type { ReplayListener, ReplayState } from './core/replay-engine'
+export type { ReplayListener, ReplayState, VideoMuxerAdapter, VideoMuxerFactory } from './core/replay-engine'
 export { VideoExportCancelledError } from './core/replay-engine'
 
 export interface PlumelPlayerOptions {
@@ -24,7 +30,12 @@ export interface PlumelPlayer {
   togglePlay(): void
   setSpeed(speed: number): void
   seek(progress: number): void
-  exportVideo(options?: { speed?: number; aspect?: EXPORT_ASPECT; includeCover?: boolean }): Promise<Blob>
+  exportVideo(options?: {
+    speed?: number
+    aspect?: EXPORT_ASPECT
+    includeCover?: boolean
+    createMuxer?: VideoMuxerFactory
+  }): Promise<Blob>
   cancelVideoExport(): void
   subscribe(listener: ReplayListener): () => void
   destroy(): void
@@ -130,7 +141,8 @@ export function createPlayer (container: HTMLElement, options: PlumelPlayerOptio
       return controller.exportTimelapseVideo(
         opts?.speed ?? controller.getState().speed,
         opts?.aspect ?? EXPORT_ASPECT.Original,
-        opts?.includeCover ?? false
+        opts?.includeCover ?? false,
+        opts?.createMuxer
       )
     },
 

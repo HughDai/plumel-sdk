@@ -48,13 +48,7 @@ Built for natural digital ink: 8192-level pressure & tilt, 7 tuned brushes, smoo
 npm install plumel
 ```
 
-If you want hardware-accelerated 60fps MP4 timelapse export via WebCodecs in `plumel/player`, install the optional peer dependency:
-
-```bash
-npm install mp4-muxer
-```
-
-> Without `mp4-muxer`, `plumel` has **zero runtime dependencies**, and video export automatically falls back to browser `MediaRecorder`.
+`plumel` has **zero runtime dependencies**.
 
 ---
 
@@ -65,10 +59,10 @@ npm install mp4-muxer
 | Entry Point | Purpose | Environment | External Deps |
 | --- | --- | --- | --- |
 | `plumel` | Interactive handwriting board (`createBoard`) + enums & types | Browser | None |
-| `plumel/player` | Read-only animated stroke replay player (`createPlayer`) | Browser | `mp4-muxer` (optional, lazy) |
+| `plumel/player` | Read-only animated stroke replay player (`createPlayer`) | Browser | None |
 | `plumel/codec` | `.fdraw` binary & JSON serialization (`encodeFdraw`, `decodeFdraw`, `serializeDocumentToJSON`, `deserializeDocumentFromJSON`) | Browser / Node / Worker | None |
 | `plumel/svg` | Lossless vector SVG export (`exportDocumentToSVG`) | Browser / Node / Worker | None |
-| `plumel/engine` | Full low-level primitives (`CanvasEngine`, `InputController`, `StrokeReplayController`, `BrushRenderer`, `CommandHistory`, `WritingSoundEngine`) | Browser | `mp4-muxer` (optional, lazy) |
+| `plumel/engine` | Full low-level primitives (`CanvasEngine`, `InputController`, `StrokeReplayController`, `BrushRenderer`, `CommandHistory`, `WritingSoundEngine`) | Browser | None |
 
 ---
 
@@ -270,7 +264,7 @@ function createPlayer(container: HTMLElement, options?: PlumelPlayerOptions): Pl
 - `play()` / `pause()` / `togglePlay()` — Playback transport controls
 - `setSpeed(speed)` — Adjust playback speed multiplier
 - `seek(progress)` — Jump to normalized position (`0`..`1`)
-- `exportVideo({ speed?, aspect?, includeCover? })` — Export 60fps MP4 (or WebM fallback) timelapse `Blob`
+- `exportVideo({ speed?, aspect?, includeCover?, createMuxer? })` — Export 60fps timelapse `Blob` using native `MediaRecorder` by default (zero dependencies), or pass a custom `VideoMuxerFactory` adapter (`{ addVideoChunk, finalize, mimeType? }`) to pair with WebCodecs `VideoEncoder` and your preferred muxer
 - `cancelVideoExport()` — Abort an in-progress video export (rejects with `VideoExportCancelledError`)
 - `subscribe(listener)` — Subscribe to `ReplayState` updates (`active`, `playing`, `progress`, `speed`, `currentStroke`, `totalStrokes`, `exportingVideo`, `exportProgress`, `exportStage`); returns unsubscribe function
 - `destroy()` — Release resources

@@ -14,7 +14,6 @@ export default defineConfig({
   clean: true,
   treeshake: true,
   splitting: true,
-  external: ['mp4-muxer'],
   loader: {
     '.png': 'dataurl'
   }

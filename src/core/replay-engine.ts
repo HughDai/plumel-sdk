@@ -28,6 +28,18 @@ export interface ReplayState {
 
 export type ReplayListener = (state: ReplayState) => void
 
+export interface VideoMuxerAdapter {
+  addVideoChunk (chunk: EncodedVideoChunk, meta?: EncodedVideoChunkMetadata): void
+  finalize (): Blob | ArrayBuffer | Uint8Array | Promise<Blob | ArrayBuffer | Uint8Array>
+  mimeType?: string
+}
+
+export type VideoMuxerFactory = (config: {
+  width: number
+  height: number
+  frameRate: number
+}) => VideoMuxerAdapter | Promise<VideoMuxerAdapter>
+
 /**
  * Point-by-point animated stroke replay & WebM timelapse video exporter.
  */
@@ -238,13 +250,14 @@ export class StrokeReplayController {
   /**
    * Exports a crisp 60fps timelapse video at the given speed multiplier (default 2x),
    * following the real recorded per-point timing (`dt`) just like live replay.
-   * Prefers WebCodecs VideoEncoder + mp4-muxer (hardware H.264 High Profile, 1:1 resolution),
-   * and falls back to MediaRecorder on browsers without WebCodecs.
+   * Uses native MediaRecorder by default (zero dependencies); pass an optional `createMuxer`
+   * adapter to enable 1:1 HD hardware H.264 encoding via WebCodecs VideoEncoder.
    */
   async exportTimelapseVideo (
     speedMultiplier = 2,
     exportAspect: EXPORT_ASPECT = EXPORT_ASPECT.Original,
-    includeCoverIntro = true
+    includeCoverIntro = true,
+    createMuxer?: VideoMuxerFactory
   ): Promise<Blob> {
     if (this.exportingVideo) {
       throw new Error('Video export is already in progress')
@@ -467,11 +480,10 @@ export class StrokeReplayController {
         }
       }
 
-      // --- Path A: WebCodecs VideoEncoder + mp4-muxer (1:1 HD hardware MP4) ---
-      const encoderConfig = await this.pickWebCodecsConfig(pw, ph, fps)
-      if (encoderConfig) {
-        const mp4Mod = await this.loadMp4Muxer()
-        if (mp4Mod) {
+      // --- Path A: WebCodecs VideoEncoder + caller-provided muxer adapter (1:1 HD hardware MP4) ---
+      if (createMuxer) {
+        const encoderConfig = await this.pickWebCodecsConfig(pw, ph, fps)
+        if (encoderConfig) {
           return await this.encodeWithWebCodecs({
             strokes,
             pw,
@@ -479,7 +491,7 @@ export class StrokeReplayController {
             fps,
             frameSimMs,
             encoderConfig,
-            mp4Mod,
+            createMuxer,
             recordCanvas,
             inkCtx,
             tempCtx,
@@ -695,7 +707,7 @@ export class StrokeReplayController {
           bitrate,
           framerate: fps,
           bitrateMode: 'variable',
-          // Disable B-frames so timestamps are strictly monotonic for mp4-muxer
+          // Disable B-frames so timestamps are strictly monotonic for MP4 muxers
           latencyMode: 'realtime',
           hardwareAcceleration,
           avc: { format: 'avc' }
@@ -713,14 +725,6 @@ export class StrokeReplayController {
     return null
   }
 
-  private async loadMp4Muxer (): Promise<typeof import('mp4-muxer') | null> {
-    try {
-      return await import('mp4-muxer')
-    } catch {
-      return null
-    }
-  }
-
   private async encodeWithWebCodecs (params: {
     strokes: StrokeData[]
     pw: number
@@ -728,7 +732,7 @@ export class StrokeReplayController {
     fps: number
     frameSimMs: number
     encoderConfig: VideoEncoderConfig
-    mp4Mod: typeof import('mp4-muxer')
+    createMuxer: VideoMuxerFactory
     recordCanvas: HTMLCanvasElement
     inkCtx: CanvasRenderingContext2D
     tempCtx: CanvasRenderingContext2D
@@ -747,7 +751,7 @@ export class StrokeReplayController {
       fps,
       frameSimMs,
       encoderConfig,
-      mp4Mod,
+      createMuxer,
       recordCanvas,
       inkCtx,
       tempCtx,
@@ -760,17 +764,10 @@ export class StrokeReplayController {
       reportProgress
     } = params
 
-    const target = new mp4Mod.ArrayBufferTarget()
-    const muxer = new mp4Mod.Muxer({
-      target,
-      video: {
-        codec: 'avc',
-        width: pw,
-        height: ph,
-        frameRate: fps
-      },
-      fastStart: 'in-memory',
-      firstTimestampBehavior: 'offset'
+    const muxer = await createMuxer({
+      width: pw,
+      height: ph,
+      frameRate: fps
     })
 
     let encoderError: Error | null = null
@@ -937,9 +934,11 @@ export class StrokeReplayController {
       await encoder.flush()
       if (this.destroyed || this.exportCancelled) throw new VideoExportCancelledError()
       if (encoderError) throw encoderError
-      muxer.finalize()
+      const output = await muxer.finalize()
       reportProgress(1, 'finalizing')
-      return new Blob([target.buffer], { type: 'video/mp4' })
+      if (output instanceof Blob) return output
+      const bytes = output instanceof Uint8Array ? new Uint8Array(output) : output
+      return new Blob([bytes], { type: muxer.mimeType ?? 'video/mp4' })
     } finally {
       if (encoder.state !== 'closed') {
         encoder.close()

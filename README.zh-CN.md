@@ -48,13 +48,7 @@
 npm install plumel
 ```
 
-如果需要在 `plumel/player` 中使用 WebCodecs 硬件加速导出 60fps MP4 书写延时视频，可按需安装可选对等依赖：
-
-```bash
-npm install mp4-muxer
-```
-
-> 不安装 `mp4-muxer` 时，`plumel` 为**零运行时依赖**，视频导出会自动回退至浏览器原生 `MediaRecorder`。
+`plumel` 为**纯零运行时依赖**。
 
 ---
 
@@ -65,10 +59,10 @@ npm install mp4-muxer
 | 子入口 | 用途 | 运行环境 | 外部依赖 |
 | --- | --- | --- | --- |
 | `plumel` | 交互式手写画板（`createBoard`）+ 常用枚举与类型 | 浏览器 | 无 |
-| `plumel/player` | 只读逐笔回放播放器（`createPlayer`） | 浏览器 | `mp4-muxer`（可选，懒加载） |
+| `plumel/player` | 只读逐笔回放播放器（`createPlayer`） | 浏览器 | 无 |
 | `plumel/codec` | `.fdraw` 二进制与 JSON 编解码（`encodeFdraw`、`decodeFdraw`、`serializeDocumentToJSON`、`deserializeDocumentFromJSON`） | 浏览器 / Node / Worker | 无 |
 | `plumel/svg` | 无损矢量 SVG 导出（`exportDocumentToSVG`） | 浏览器 / Node / Worker | 无 |
-| `plumel/engine` | 完整底层原语（`CanvasEngine`、`InputController`、`StrokeReplayController`、`BrushRenderer`、`CommandHistory`、`WritingSoundEngine`） | 浏览器 | `mp4-muxer`（可选，懒加载） |
+| `plumel/engine` | 完整底层原语（`CanvasEngine`、`InputController`、`StrokeReplayController`、`BrushRenderer`、`CommandHistory`、`WritingSoundEngine`） | 浏览器 | 无 |
 
 ---
 
@@ -270,7 +264,7 @@ function createPlayer(container: HTMLElement, options?: PlumelPlayerOptions): Pl
 - `play()` / `pause()` / `togglePlay()`：播放、暂停与切换
 - `setSpeed(speed)`：动态调整回放倍速
 - `seek(progress)`：跳转至归一化进度（`0`..`1`）
-- `exportVideo({ speed?, aspect?, includeCover? })`：导出 60fps MP4（或 WebM 回退）延时视频 `Blob`
+- `exportVideo({ speed?, aspect?, includeCover?, createMuxer? })`：默认基于浏览器原生 `MediaRecorder` 导出 60fps 延时视频 `Blob`（零依赖）；也可传入自定义的 `VideoMuxerFactory` 适配器（`{ addVideoChunk, finalize, mimeType? }`）对接 WebCodecs `VideoEncoder` 与任意封装库
 - `cancelVideoExport()`：取消正在进行的视频导出（Promise 会以 `VideoExportCancelledError` 拒绝）
 - `subscribe(listener)`：订阅 `ReplayState` 状态（含 `active`、`playing`、`progress`、`speed`、`currentStroke`、`totalStrokes`、`exportingVideo`、`exportProgress`、`exportStage`），返回取消订阅函数
 - `destroy()`：销毁播放器并释放资源
