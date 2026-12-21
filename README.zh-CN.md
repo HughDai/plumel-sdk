@@ -370,6 +370,10 @@ resolve: {
 
 ![Hugh Dai Signature](./docs/showcase/hugh-dai-signature.webp)
 
+#### 美国州名手写体 (U.S. States)
+
+<img src="./docs/showcase/us-states.webp" alt="美国州名手写体" width="360" />
+
 ### 中文书法
 
 #### 兰亭集序

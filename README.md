@@ -371,6 +371,10 @@ All artworks below were written directly in the browser with a pen tablet using 
 
 ![Hugh Dai Signature](./docs/showcase/hugh-dai-signature.webp)
 
+#### U.S. States
+
+<img src="./docs/showcase/us-states.webp" alt="U.S. States" width="360" />
+
 ### Chinese Calligraphy
 
 #### 兰亭集序 (Lantingji Xu · Preface to the Orchid Pavilion)
