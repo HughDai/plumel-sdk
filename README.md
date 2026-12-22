@@ -2,13 +2,9 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg)](https://www.typescriptlang.org/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#installation)
+A JavaScript/TypeScript SDK for adding realistic handwriting and calligraphy canvases to web applications.
 
-A zero-framework pen-tablet handwriting & calligraphy canvas SDK for the browser, powering [Plumel Studio](https://plumel.hughdai.com/).
-
-Built for natural digital ink: 8192-level pressure & tilt, 7 tuned brushes, smooth single-pass vector outlines, compact binary `.fdraw` + portable JSON serialization, lossless SVG export, and point-by-point stroke replay.
+Plumel makes it easy to build natural pen-on-paper writing experiences in the browser—such as handwritten notes, calligraphy practice, electronic signatures, and stroke-by-stroke replay. It supports pen-tablet pressure and tilt (with velocity-based pressure simulation for mice), ships with 7 built-in brushes and paper textures, and lets you save/load stroke data or export HD PNGs, lossless SVGs, and timelapse videos.
 
 ---
 
@@ -33,12 +29,11 @@ Built for natural digital ink: 8192-level pressure & tilt, 7 tuned brushes, smoo
 
 ## Features
 
-- **Zero UI Framework Dependencies** — Works seamlessly in Vanilla JS, Vue, React, Svelte, or Web Components.
-- **Native Pen-Tablet Pipeline** — Pointer Events coalescing, 8192-level pressure, tilt angle, automatic tail-eraser flip, palm rejection, pressure curves, stabilizer, and paper friction simulation.
-- **7 Tuned Brushes** — Flex Fountain Pen (`flexNib`), Ballpoint (`circle`), Calligraphy (`calligraphy`), Brush Pen (`brushPen`), Marker (`highlighter`), Crayon (`crayon`), and Watercolor (`watercolor`).
-- **Crisp Rendering & Lossless Export** — Single-pass superellipse vector outlines (zero stamp-overlap edge hardening), 2x–3x SSAA backing store, lossless SVG with `<mask>` eraser support, and HD PNG export.
-- **Dual Persistence Formats** — Compact binary `.fdraw` (Delta + ZigZag Varint + Gzip, typically 5–40 KB per artwork) and human-readable portable JSON.
-- **Headless Server / Worker Support** — `plumel/codec` and `plumel/svg` have zero DOM dependencies and run directly in Node.js, Deno, Bun, or Cloudflare Workers.
+- **Natural Pen & Stylus Input** — Captures 8192-level pressure, tilt angle, and tail-eraser flipping from pen tablets and styluses (Wacom, Apple Pencil, etc.), with palm rejection, stroke stabilization, custom pressure curves, and paper friction. Mouse drawing also simulates natural line weight from stroke velocity.
+- **7 Built-in Brushes & Paper Styles** — Includes Flex Fountain Pen (`flexNib`), Ballpoint (`circle`), Calligraphy (`calligraphy`), Brush Pen (`brushPen`), Marker (`highlighter`), Crayon (`crayon`), and Watercolor (`watercolor`), along with procedural paper textures and practice grids.
+- **Crisp Rendering & Multi-Format Export** — Smooth vector stroke outlines and supersampled canvas rendering with no jagged edges. Export HD PNGs, lossless vector SVGs (preserving eraser masks), or 60fps timelapse videos.
+- **Stroke Storage & Replay** — Includes a built-in player to replay the entire writing process at any speed. Save and reload stroke data as standard JSON or as a compact compressed binary format (`.fdraw`, typically 5–40 KB per artwork) for fast storage and transfer.
+- **Easy to Integrate Anywhere** — Zero runtime dependencies; works directly with Vanilla JS, React, Vue, Svelte, or any frontend stack. The codec and SVG export modules have no DOM dependencies and run in Node.js, Deno, Bun, or Cloudflare Workers.
 
 ---
 
@@ -60,7 +55,7 @@ npm install plumel
 | --- | --- | --- | --- |
 | `plumel` | Interactive handwriting board (`createBoard`) + enums & types | Browser | None |
 | `plumel/player` | Read-only animated stroke replay player (`createPlayer`) | Browser | None |
-| `plumel/codec` | `.fdraw` binary & JSON serialization (`encodeFdraw`, `decodeFdraw`, `serializeDocumentToJSON`, `deserializeDocumentFromJSON`) | Browser / Node / Worker | None |
+| `plumel/codec` | Binary (`.fdraw`) & JSON stroke serialization (`encodeFdraw`, `decodeFdraw`, `serializeDocumentToJSON`, `deserializeDocumentFromJSON`) | Browser / Node / Worker | None |
 | `plumel/svg` | Lossless vector SVG export (`exportDocumentToSVG`) | Browser / Node / Worker | None |
 | `plumel/engine` | Full low-level primitives (`CanvasEngine`, `InputController`, `StrokeReplayController`, `BrushRenderer`, `CommandHistory`, `WritingSoundEngine`) | Browser | None |
 
@@ -302,7 +297,7 @@ exportDocumentToSVG(doc: DrawingDocument, options?: {
 
 ### Low-Level Engine (`plumel/engine`)
 
-For building full studio applications (such as [Plumel Studio](https://plumel.hughdai.com/)) that need custom image layers, stroke recoloring, history scrubbing, or tracing overlays, `plumel/engine` exports all internal primitives:
+For building full-featured handwriting or drawing applications that need custom image layers, stroke recoloring, history scrubbing, or tracing overlays, `plumel/engine` exports all internal primitives:
 
 - `CanvasEngine`, `InputController`, `StrokeReplayController`
 - `BrushRenderer`, `brushTextureCache`, `CommandHistory`, `StrokeBuilder`
@@ -351,7 +346,7 @@ resolve: {
 
 ## Showcase
 
-All artworks below were written directly in the browser with a pen tablet using the Plumel engine.
+All artworks below were written directly in the browser with a pen tablet using this SDK.
 
 ### English Calligraphy & Signatures
 
@@ -375,7 +370,7 @@ All artworks below were written directly in the browser with a pen tablet using 
 
 <img src="./docs/showcase/us-states.webp" alt="U.S. States" width="360" />
 
-### Chinese Calligraphy
+### Chinese Handwriting
 
 #### 兰亭集序 (Lantingji Xu · Preface to the Orchid Pavilion)
 

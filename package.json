@@ -1,7 +1,7 @@
 {
   "name": "plumel",
   "version": "0.1.1",
-  "description": "Zero-framework pen-tablet handwriting & calligraphy canvas SDK with natural pressure, vector outlines, compact .fdraw codec, lossless SVG export, and stroke replay.",
+  "description": "JavaScript/TypeScript SDK for realistic handwriting and calligraphy canvases in the browser, with pen pressure, built-in brushes, SVG/PNG export, and stroke replay.",
   "type": "module",
   "license": "MIT",
   "author": "Hugh Dai",

@@ -2,13 +2,9 @@
 
 [English](./README.md) | **简体中文**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg)](https://www.typescriptlang.org/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#安装)
+在网页中嵌入真实手写与书法画布的 JavaScript/TypeScript SDK。
 
-为 Wacom 等数位板打造的零框架浏览器手写与书法画布 SDK，源自 [Plumel Studio](https://plumel.hughdai.com/) 核心引擎。
-
-专注真实数字墨迹体验：支持 8192 级压感与倾斜角、7 款精调笔刷、单通道平滑矢量轮廓渲染、紧凑二进制 `.fdraw` + 通用 JSON 双格式序列化、无损 SVG 导出以及逐笔动态回放。
+Plumel 帮你快速在 Web 应用里实现接近纸笔体验的手写输入、字帖练字、电子签名、手写笔记与笔迹回放——支持数位板与手写笔的压感及倾斜角（鼠标也可模拟压感），内置多种逼真笔刷与纸张效果，并支持将笔迹导出为高清图片、矢量 SVG、逐笔回放视频，或保存为可随时重新加载的数据。
 
 ---
 
@@ -33,12 +29,11 @@
 
 ## 核心特性
 
-- **零 UI 框架依赖**：可无缝接入原生 JS、Vue、React、Svelte 或 Web Components。
-- **数位板原生输入管线**：支持 Pointer Events 高频合并采样、8192 级压感、倾斜角（Tilt）、翻转笔尾自动切换橡皮、手掌防误触、压感曲线、防抖稳笔（Stabilizer）与纸面阻尼模拟。
-- **7 款精调笔刷**：弹性钢笔（`flexNib`）、圆珠笔（`circle`）、平尖（`calligraphy`）、秀丽笔（`brushPen`）、马克笔（`highlighter`）、蜡笔（`crayon`）、水彩笔（`watercolor`）。
-- **高清渲染与无损导出**：单通道超椭圆矢量轮廓（杜绝印章叠加导致的边缘发硬）、2x–3x SSAA 渲染缓冲、支持橡皮擦 `<mask>` 的无损 SVG 导出以及高清 PNG 导出。
-- **双格式数据持久化**：紧凑二进制 `.fdraw`（Delta + ZigZag Varint + Gzip，单幅作品通常仅 5–40 KB）与可读性强的通用 JSON 格式。
-- **无 DOM 服务端 / Worker 支持**：`plumel/codec` 与 `plumel/svg` 零 DOM 依赖，可直接在 Node.js、Deno、Bun 或 Cloudflare Workers 中运行。
+- **真实手写与笔压响应**：原生支持数位板与手写笔（Wacom、Apple Pencil 等）的 8192 级压感、倾斜角与翻转笔尾橡皮，提供手掌防误触、防抖稳笔、压感曲线调节与纸面阻尼；使用鼠标时也会按运笔速度模拟自然的粗细变化。
+- **7 种笔刷与纸张效果**：内置弹性钢笔（`flexNib`）、圆珠笔（`circle`）、平尖书法笔（`calligraphy`）、秀丽笔（`brushPen`）、马克笔（`highlighter`）、蜡笔（`crayon`）和水彩笔（`watercolor`），支持多种纸纹背景与田字格/米字格等练字辅助线。
+- **高清渲染与多格式导出**：平滑矢量轮廓搭配高倍超采样渲染，放大不锯齿；支持导出高清 PNG、保留橡皮擦遮罩的无损矢量 SVG，以及逐笔书写过程视频。
+- **笔迹存储与逐笔回放**：提供内置播放器，可按任意倍速还原完整书写过程；笔迹数据可保存为通用 JSON，或压缩为体积仅几 KB 到几十 KB 的自定义二进制格式（`.fdraw`），便于存储与网络传输。
+- **轻量易集成**：无任何第三方运行时依赖，可直接接入原生 JS、Vue、React、Svelte 等任意前端项目；编解码与 SVG 导出模块不依赖 DOM，也可运行在 Node.js、Deno、Bun 或 Cloudflare Workers 中。
 
 ---
 
@@ -60,7 +55,7 @@ npm install plumel
 | --- | --- | --- | --- |
 | `plumel` | 交互式手写画板（`createBoard`）+ 常用枚举与类型 | 浏览器 | 无 |
 | `plumel/player` | 只读逐笔回放播放器（`createPlayer`） | 浏览器 | 无 |
-| `plumel/codec` | `.fdraw` 二进制与 JSON 编解码（`encodeFdraw`、`decodeFdraw`、`serializeDocumentToJSON`、`deserializeDocumentFromJSON`） | 浏览器 / Node / Worker | 无 |
+| `plumel/codec` | 笔迹数据的二进制（`.fdraw`）与 JSON 编解码（`encodeFdraw`、`decodeFdraw`、`serializeDocumentToJSON`、`deserializeDocumentFromJSON`） | 浏览器 / Node / Worker | 无 |
 | `plumel/svg` | 无损矢量 SVG 导出（`exportDocumentToSVG`） | 浏览器 / Node / Worker | 无 |
 | `plumel/engine` | 完整底层原语（`CanvasEngine`、`InputController`、`StrokeReplayController`、`BrushRenderer`、`CommandHistory`、`WritingSoundEngine`） | 浏览器 | 无 |
 
@@ -302,7 +297,7 @@ exportDocumentToSVG(doc: DrawingDocument, options?: {
 
 ### 底层引擎（`plumel/engine`）
 
-如果你需要构建类似 [Plumel Studio](https://plumel.hughdai.com/) 的完整应用（含画布贴图图层、历史进度条拖动、笔迹一键换色、临摹底图等深度能力），可通过 `plumel/engine` 直接引入底层原语：
+如果你需要构建更完整的绘图或手写应用（如画布贴图图层、历史进度条拖动、笔迹一键换色、临摹底图等深度能力），可通过 `plumel/engine` 直接引入底层原语：
 
 - `CanvasEngine`、`InputController`、`StrokeReplayController`
 - `BrushRenderer`、`brushTextureCache`、`CommandHistory`、`StrokeBuilder`
@@ -350,7 +345,7 @@ resolve: {
 
 ## 作品示例
 
-以下示例均基于 Plumel 引擎在浏览器中连接数位板直接书写完成。
+以下示例均使用本 SDK 在浏览器中连接数位板直接书写完成。
 
 ### 英文手写与签名
 
@@ -374,7 +369,7 @@ resolve: {
 
 <img src="./docs/showcase/us-states.webp" alt="美国州名手写体" width="360" />
 
-### 中文书法
+### 中文手写
 
 #### 兰亭集序
 
