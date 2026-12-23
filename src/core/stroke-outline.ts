@@ -43,16 +43,19 @@ interface NibGeometry {
   superP: number
 }
 
-export interface BallpointSheen {
+export interface InkSheen {
   points: Vector2d[]
   width: number
   opacity: number
 }
 
+/** @deprecated Use InkSheen instead. */
+export type BallpointSheen = InkSheen
+
 export type StrokeOutline =
   | { kind: 'empty' }
   | { kind: 'circle'; x: number; y: number; r: number; sheen?: boolean }
-  | { kind: 'polygon'; points: Vector2d[]; sheen?: BallpointSheen }
+  | { kind: 'polygon'; points: Vector2d[]; sheen?: InkSheen }
 
 /**
  * Returns true if the brush can be rendered as a single-pass smooth filled vector outline
@@ -231,7 +234,7 @@ function computeNibGeometry (
 
     case BRUSH_MODE.Circle:
     default: {
-      // Oil-ink ballpoint pen (圆珠笔): fixed metal rollerball gives restrained width range
+      // Smooth gel pen (签字笔): fixed roller tip gives restrained width range
       // (0.64x on light touch -> 1.12x on firm press) with crisp, even flow.
       const ballR = config.hasSizePressure
         ? Math.max(0.35, baseR * (0.64 + 0.48 * Math.pow(p, 0.9)))
@@ -509,10 +512,10 @@ export function buildOutlineFromSamples (
     }
   }
 
-  const isBallpoint = !isMask && config.brushMode === BRUSH_MODE.Circle
+  const isGelPen = !isMask && config.brushMode === BRUSH_MODE.Circle
 
-  if (isBallpoint) {
-    // Gentle zero-phase pressure smoothing for silky ballpoint flow
+  if (isGelPen) {
+    // Gentle zero-phase pressure smoothing for silky gel pen flow
     let pFwd = smoothP[0]
     for (let i = 0; i < len; i++) {
       pFwd = pFwd * 0.7 + smoothP[i] * 0.3
@@ -670,8 +673,8 @@ export function buildOutlineFromSamples (
     capSegs
   )
 
-  if (isBallpoint) {
-    // Build subtle specular oil-ink sheen ridge slightly offset toward upper-left light source
+  if (isGelPen) {
+    // Build subtle specular ink sheen ridge slightly offset toward upper-left light source
     let sumR = 0
     let sumP = 0
     const sheenPts: Vector2d[] = []
@@ -694,7 +697,7 @@ export function buildOutlineFromSamples (
     const count = Math.max(1, Math.ceil(len / stride))
     const avgR = sumR / count
     const avgP = sumP / count
-    const sheen: BallpointSheen = {
+    const sheen: InkSheen = {
       points: sheenPts,
       width: Math.max(0.45, avgR * 0.56),
       opacity: Vec2Math.clamp(0.22 + avgP * 0.18, 0.2, 0.4)
@@ -751,7 +754,7 @@ function computeSheenScale (fillStyle: string): number {
 /**
  * Draws a StrokeOutline directly onto a Canvas 2D context in a SINGLE fill() call,
  * preserving native browser sub-pixel anti-aliasing with zero edge overdraw.
- * For oil-ink Ballpoint strokes, adds a crisp specular gloss ridge on top.
+ * For Gel Pen strokes, adds a crisp specular gloss ridge on top.
  */
 export function fillStrokeOutline (
   ctx: CanvasRenderingContext2D,
@@ -801,7 +804,7 @@ export function fillStrokeOutline (
   ctx.closePath()
   ctx.fill('nonzero')
 
-  // Specular oil-ink sheen pass for Ballpoint pen (gives authentic glossy oil-ink luminosity)
+  // Specular ink sheen pass for Gel Pen (gives crisp glossy ink luminosity)
   if (outline.sheen && outline.sheen.points.length >= 2) {
     const sp = outline.sheen.points
     const sheenScale = computeSheenScale(fillStyle)

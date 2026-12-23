@@ -30,7 +30,7 @@ Plumel makes it easy to build natural pen-on-paper writing experiences in the br
 ## Features
 
 - **Natural Pen & Stylus Input** — Captures 8192-level pressure, tilt angle, and tail-eraser flipping from pen tablets and styluses (Wacom, Apple Pencil, etc.), with palm rejection, stroke stabilization, custom pressure curves, and paper friction. Mouse drawing also simulates natural line weight from stroke velocity.
-- **7 Built-in Brushes & Paper Styles** — Includes Flex Fountain Pen (`flexNib`), Ballpoint (`circle`), Calligraphy (`calligraphy`), Brush Pen (`brushPen`), Marker (`highlighter`), Crayon (`crayon`), and Watercolor (`watercolor`), along with procedural paper textures and practice grids.
+- **7 Built-in Brushes & Paper Styles** — Includes Flex Fountain Pen (`flexNib`), Gel Pen (`circle`), Calligraphy (`calligraphy`), Brush Pen (`brushPen`), Marker (`highlighter`), Crayon (`crayon`), and Watercolor (`watercolor`), along with procedural paper textures and practice grids.
 - **Crisp Rendering & Multi-Format Export** — Smooth vector stroke outlines and supersampled canvas rendering with no jagged edges. Export HD PNGs, lossless vector SVGs (preserving eraser masks), or 60fps timelapse videos.
 - **Stroke Storage & Replay** — Includes a built-in player to replay the entire writing process at any speed. Save and reload stroke data as standard JSON or as a compact compressed binary format (`.fdraw`, typically 5–40 KB per artwork) for fast storage and transfer.
 - **Easy to Integrate Anywhere** — Zero runtime dependencies; works directly with Vanilla JS, React, Vue, Svelte, or any frontend stack. The codec and SVG export modules have no DOM dependencies and run in Node.js, Deno, Bun, or Cloudflare Workers.

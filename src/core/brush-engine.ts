@@ -632,7 +632,7 @@ export const brushTextureCache = new TextureCache()
 
 /**
  * Reusable streaming stroke renderer supporting 8 physically distinct brushes:
- * 1. Circle       — Smooth round fountain pen
+ * 1. Circle       — Smooth round gel pen (签字笔)
  * 2. FlexNib      — Pointed flex dip nib (Copperplate / Spencerian / English Roundhand)
  * 3. Calligraphy  — Broad-edge -42° chisel nib (Gothic / Italic)
  * 4. ChineseBrush — Chinese ink brush (毛笔: tapered tip, plush belly, fast-sweep dry flying-white 飞白)
