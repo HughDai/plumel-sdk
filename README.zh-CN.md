@@ -383,6 +383,10 @@ resolve: {
 
 <img src="./docs/showcase/hanlin-memorial.webp" alt="翰林院修撰臣戴旭谨奏" width="360" />
 
+#### 般若波罗蜜多心经
+
+<img src="./docs/showcase/heart-sutra.webp" alt="般若波罗蜜多心经" width="360" />
+
 ---
 
 ## 开源协议

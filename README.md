@@ -4,7 +4,7 @@
 
 A JavaScript/TypeScript SDK for adding realistic handwriting and calligraphy canvases to web applications.
 
-Plumel makes it easy to build natural pen-on-paper writing experiences in the browser—such as handwritten notes, calligraphy practice, electronic signatures, and stroke-by-stroke replay. It supports pen-tablet pressure and tilt (with velocity-based pressure simulation for mice), ships with 7 built-in brushes and paper textures, and lets you save/load stroke data or export HD PNGs, lossless SVGs, and timelapse videos.
+Plumel makes it easy to build natural pen-on-paper writing experiences in the browser—such as handwritten notes, calligraphy practice, electronic signatures, and stroke-by-stroke replay. It supports pen-tablet pressure and tilt (with velocity-based pressure simulation for mice), ships with 6 built-in brushes and paper textures, and lets you save/load stroke data or export HD PNGs, lossless SVGs, and timelapse videos.
 
 ---
 
@@ -383,6 +383,10 @@ All artworks below were written directly in the browser with a pen tablet using 
 #### 翰林院修撰臣戴旭谨奏 (Hanlin Imperial Memorial)
 
 <img src="./docs/showcase/hanlin-memorial.webp" alt="Hanlin Imperial Memorial" width="360" />
+
+#### 般若波罗蜜多心经 (Heart Sutra · Prajñāpāramitā)
+
+<img src="./docs/showcase/heart-sutra.webp" alt="Heart Sutra" width="360" />
 
 ---
 
