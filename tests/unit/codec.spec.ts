@@ -93,7 +93,7 @@ describe('.fdraw binary codec', () => {
 
   it('round-trips all active and legacy brush modes cleanly in .fdraw binary', async () => {
     const allModes = Object.values(BRUSH_MODE)
-    expect(ACTIVE_BRUSH_MODES).toHaveLength(7)
+    expect(ACTIVE_BRUSH_MODES).toHaveLength(6)
     expect(allModes).toHaveLength(11)
 
     const strokes = allModes.map((mode, idx) => {

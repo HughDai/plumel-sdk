@@ -53,8 +53,7 @@ export const ACTIVE_BRUSH_MODES: readonly BRUSH_MODE[] = [
   BRUSH_MODE.Calligraphy,
   BRUSH_MODE.BrushPen,
   BRUSH_MODE.Square,
-  BRUSH_MODE.Crayon,
-  BRUSH_MODE.Watercolor
+  BRUSH_MODE.Highlighter
 ] as const
 
 export enum GUIDELINE_MODE {
